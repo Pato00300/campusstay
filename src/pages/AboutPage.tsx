@@ -30,14 +30,15 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
     <div className="bg-white min-h-screen">
       <section className="border-b border-slate-200 bg-slate-50/70">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="text-sm font-semibold text-[#0284C7] mb-2">About CampusStay</p>
+          <p className="text-sm font-semibold text-[#0284C7] mb-2">About CampusStay Philippines</p>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#0F294A] leading-tight">
-            Helping university students locate safe, verified off-campus housing.
+            Helping BatSU Alangilan students locate safe, verified off-campus housing.
           </h1>
           <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl">
-            Relocating for university often forces students and families to rely on scattered street
-            flyers or unverified social posts. CampusStay centralizes boarding houses, dormitories,
-            and student apartments in one verified directory.
+            Relocating to Batangas City for engineering and college studies often forces students
+            and parents to search scattered Facebook groups or walk street by street. CampusStay
+            centralizes verified boarding houses, dormitories, bedspaces, and student pads around
+            Golden Country Homes and Brgy. Alangilan in one trusted directory.
           </p>
         </div>
       </section>

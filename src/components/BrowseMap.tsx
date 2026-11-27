@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import { useEffect, useRef } from 'react';
+import { BATSU_ALANGILAN_COORDS, formatPHP } from '../lib/format';
 import type { Property } from '../types';
 
 interface BrowseMapProps {
@@ -8,6 +9,13 @@ interface BrowseMapProps {
   onSelectProperty: (id: number) => void;
   heightClass?: string;
 }
+
+const campusGateIcon = L.divIcon({
+  className: 'campusstay-campus-pin',
+  html: `<div style="padding:4px 10px;border-radius:8px;background:#B91C1C;color:#ffffff;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;border:2px solid #ffffff;box-shadow:0 4px 12px rgba(15,41,74,0.35);white-space:nowrap;">BatSU Alangilan</div>`,
+  iconSize: [110, 28],
+  iconAnchor: [55, 14],
+});
 
 export function BrowseMap({
   properties,
@@ -23,7 +31,7 @@ export function BrowseMap({
     if (!containerRef.current) return;
 
     const map = L.map(containerRef.current, {
-      center: [14.6525, 121.0685],
+      center: [BATSU_ALANGILAN_COORDS.lat, BATSU_ALANGILAN_COORDS.lng],
       zoom: 15,
       scrollWheelZoom: true,
     });
@@ -32,6 +40,16 @@ export function BrowseMap({
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
     }).addTo(map);
+
+    // Permanent campus reference pin for Batangas State University - Alangilan
+    L.marker([BATSU_ALANGILAN_COORDS.lat, BATSU_ALANGILAN_COORDS.lng], {
+      icon: campusGateIcon,
+      zIndexOffset: 500,
+    })
+      .bindPopup(
+        `<div style="font-family:DM Sans,sans-serif;padding:2px 4px;"><strong style="color:#0F294A;font-size:13px;">Batangas State University – Alangilan</strong><div style="color:#475569;font-size:12px;margin-top:2px;">Golden Country Homes, Brgy. Alangilan, Batangas City</div></div>`
+      )
+      .addTo(map);
 
     const group = L.layerGroup().addTo(map);
     mapRef.current = map;
@@ -52,19 +70,22 @@ export function BrowseMap({
     group.clearLayers();
     if (properties.length === 0) return;
 
-    const bounds: L.LatLngExpression[] = [];
+    const bounds: L.LatLngExpression[] = [
+      [BATSU_ALANGILAN_COORDS.lat, BATSU_ALANGILAN_COORDS.lng],
+    ];
 
     properties.forEach((prop) => {
       const isHighlighted = highlightedId === prop.id;
+      const formattedPrice = formatPHP(prop.monthly_price);
       const priceIcon = L.divIcon({
         className: 'campusstay-price-pin',
         html: `<div style="padding:4px 9px;border-radius:8px;background:${
           isHighlighted ? '#0284C7' : '#0F294A'
         };color:#ffffff;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;border:2px solid #ffffff;box-shadow:0 4px 12px rgba(15,41,74,0.35);white-space:nowrap;transform:${
           isHighlighted ? 'scale(1.08)' : 'scale(1)'
-        };transition:transform 150ms ease;">$${prop.monthly_price.toLocaleString()}</div>`,
-        iconSize: [64, 28],
-        iconAnchor: [32, 14],
+        };transition:transform 150ms ease;">${formattedPrice}</div>`,
+        iconSize: [72, 28],
+        iconAnchor: [36, 14],
       });
 
       const marker = L.marker([prop.latitude, prop.longitude], {
@@ -73,7 +94,7 @@ export function BrowseMap({
       });
 
       const popupEl = document.createElement('div');
-      popupEl.style.width = '220px';
+      popupEl.style.width = '230px';
       popupEl.style.fontFamily = 'DM Sans, sans-serif';
       popupEl.innerHTML = `
         ${
@@ -81,9 +102,9 @@ export function BrowseMap({
             ? `<img src="${prop.primary_image}" alt="${prop.title}" style="width:100%;height:110px;object-fit:cover;border-radius:6px;margin-bottom:8px;" />`
             : ''
         }
-        <div style="font-size:11px;color:#0284C7;font-weight:600;">${prop.property_type} · ${prop.distance_meters}m</div>
+        <div style="font-size:11px;color:#0284C7;font-weight:600;">${prop.property_type} · ${prop.distance_meters}m to BatSU</div>
         <div style="font-weight:700;font-size:14px;color:#0F294A;margin:2px 0 4px;line-height:1.25;">${prop.title}</div>
-        <div style="font-size:12px;color:#475569;margin-bottom:8px;">$${prop.monthly_price.toLocaleString()}/mo · ${prop.available_rooms} open</div>
+        <div style="font-size:12px;color:#475569;margin-bottom:8px;">${formattedPrice}/mo · ${prop.available_rooms} open</div>
         <button type="button" data-view-prop="${prop.id}" style="width:100%;padding:6px 10px;background:#0F294A;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">View Details</button>
       `;
 

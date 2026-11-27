@@ -19,6 +19,7 @@ import { DashboardShell, type DashboardTab } from '../../components/DashboardShe
 import { PropertyMap } from '../../components/PropertyMap';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../lib/api';
+import { BATSU_ALANGILAN_COORDS, BATSU_CAMPUS_NAME, formatPHP } from '../../lib/format';
 import type { Amenity, Appointment, Message, Property } from '../../types';
 
 interface LandlordDashboardProps {
@@ -63,17 +64,18 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
   const [description, setDescription] = useState('');
   const [address, setAddress] = useState('');
   const [district, setDistrict] = useState('');
-  const [universityNearby, setUniversityNearby] = useState('Metro State University');
+  const [universityNearby, setUniversityNearby] = useState(BATSU_CAMPUS_NAME);
   const [distanceMeters, setDistanceMeters] = useState('300');
-  const [monthlyPrice, setMonthlyPrice] = useState('350');
-  const [securityDeposit, setSecurityDeposit] = useState('350');
+  const [monthlyPrice, setMonthlyPrice] = useState('3800');
+  const [securityDeposit, setSecurityDeposit] = useState('3800');
+  const [leaseTerms, setLeaseTerms] = useState('1 month advance, 1 month deposit');
   const [roomCapacity, setRoomCapacity] = useState('2');
   const [totalRooms, setTotalRooms] = useState('6');
   const [availableRooms, setAvailableRooms] = useState('6');
   const [genderPreference, setGenderPreference] = useState<Property['gender_preference']>('Any');
-  const [curfewPolicy, setCurfewPolicy] = useState('11:00 PM gate lock');
-  const [latitude, setLatitude] = useState(14.6525);
-  const [longitude, setLongitude] = useState(121.0685);
+  const [curfewPolicy, setCurfewPolicy] = useState('10:00 PM gate lock');
+  const [latitude, setLatitude] = useState(BATSU_ALANGILAN_COORDS.lat);
+  const [longitude, setLongitude] = useState(BATSU_ALANGILAN_COORDS.lng);
   const [selectedAmenities, setSelectedAmenities] = useState<number[]>([]);
   const [newFiles, setNewFiles] = useState<File[]>([]);
   const [removedImageIds, setRemovedImageIds] = useState<number[]>([]);
@@ -115,17 +117,18 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
     setDescription('');
     setAddress('');
     setDistrict('');
-    setUniversityNearby('Metro State University');
+    setUniversityNearby(BATSU_CAMPUS_NAME);
     setDistanceMeters('300');
-    setMonthlyPrice('350');
-    setSecurityDeposit('350');
+    setMonthlyPrice('3800');
+    setSecurityDeposit('3800');
+    setLeaseTerms('1 month advance, 1 month deposit');
     setRoomCapacity('2');
     setTotalRooms('6');
     setAvailableRooms('6');
     setGenderPreference('Any');
-    setCurfewPolicy('11:00 PM gate lock');
-    setLatitude(14.6525);
-    setLongitude(121.0685);
+    setCurfewPolicy('10:00 PM gate lock');
+    setLatitude(BATSU_ALANGILAN_COORDS.lat);
+    setLongitude(BATSU_ALANGILAN_COORDS.lng);
     setSelectedAmenities([]);
     setNewFiles([]);
     setRemovedImageIds([]);
@@ -142,6 +145,7 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
     setDistanceMeters(String(prop.distance_meters));
     setMonthlyPrice(String(prop.monthly_price));
     setSecurityDeposit(String(prop.security_deposit));
+    setLeaseTerms(prop.lease_terms || '1 month advance, 1 month deposit');
     setRoomCapacity(String(prop.room_capacity));
     setTotalRooms(String(prop.total_rooms));
     setAvailableRooms(String(prop.available_rooms));
@@ -177,6 +181,7 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
       formData.append('distance_meters', distanceMeters);
       formData.append('monthly_price', monthlyPrice);
       formData.append('security_deposit', securityDeposit);
+      formData.append('lease_terms', leaseTerms);
       formData.append('room_capacity', roomCapacity);
       formData.append('total_rooms', totalRooms);
       formData.append('available_rooms', availableRooms);
@@ -432,8 +437,11 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
                   <div>
                     <p className="font-semibold text-sm text-[#0F294A]">{p.title}</p>
                     <p className="text-xs text-slate-500">
-                      {p.property_type} · ${p.monthly_price}/mo · {p.available_rooms}/{p.total_rooms}{' '}
-                      rooms open
+                      {p.property_type} ·{' '}
+                      <span className="font-mono tabular-nums">
+                        {formatPHP(p.monthly_price)}/mo
+                      </span>{' '}
+                      · {p.available_rooms}/{p.total_rooms} rooms open
                     </p>
                   </div>
                   <span className={`text-xs capitalize ${statusBadge(p.approval_status)}`}>
@@ -518,7 +526,9 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
                     </div>
                     <p className="text-xs text-slate-500 mt-1">
                       {prop.property_type} · {prop.address}, {prop.district} ·{' '}
-                      <span className="font-mono">${prop.monthly_price}/mo</span>
+                      <span className="font-mono tabular-nums">
+                        {formatPHP(prop.monthly_price)}/mo
+                      </span>
                     </p>
                     <p className="text-sm text-slate-600 mt-2 line-clamp-2">{prop.description}</p>
 
@@ -600,7 +610,7 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Oakwood Scholars Boarding House"
+                placeholder="e.g. Golden Country Scholars Boarding House"
                 className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
@@ -644,20 +654,20 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
                 required
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="120 University Ave"
+                placeholder="Block 4 Lot 12, Golden Country Homes"
                 className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                District / Neighborhood
+                Barangay / Subdivision
               </label>
               <input
                 type="text"
                 required
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                placeholder="North Campus District"
+                placeholder="Brgy. Alangilan, Batangas City"
                 className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
@@ -678,7 +688,7 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Monthly Rent ($)
+                Monthly Rent (₱)
               </label>
               <input
                 type="number"
@@ -690,7 +700,9 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Deposit ($)</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Deposit (₱)
+              </label>
               <input
                 type="number"
                 required
@@ -752,7 +764,7 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Gender Preference
@@ -771,12 +783,26 @@ export function LandlordDashboard({ onNavigate, onSelectProperty }: LandlordDash
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Payment &amp; Lease Terms
+              </label>
+              <input
+                type="text"
+                required
+                value={leaseTerms}
+                onChange={(e) => setLeaseTerms(e.target.value)}
+                placeholder="e.g. 1 month advance, 1 month deposit; sub-metered electric"
+                className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Curfew Policy
               </label>
               <input
                 type="text"
                 value={curfewPolicy}
                 onChange={(e) => setCurfewPolicy(e.target.value)}
+                placeholder="e.g. 10:00 PM gate lock"
                 className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>

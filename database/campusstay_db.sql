@@ -28,6 +28,7 @@ CREATE TABLE properties (
   distance_meters INT NOT NULL DEFAULT 300,
   monthly_price DECIMAL(10, 2) NOT NULL,
   security_deposit DECIMAL(10, 2) NOT NULL DEFAULT 0,
+  lease_terms VARCHAR(200) NOT NULL DEFAULT '1 month advance, 1 month deposit',
   room_capacity INT NOT NULL DEFAULT 1,
   total_rooms INT NOT NULL DEFAULT 1,
   available_rooms INT NOT NULL DEFAULT 1,

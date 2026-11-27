@@ -16,8 +16,9 @@ export function Footer({ onNavigate }: FooterProps) {
               CampusStay
             </button>
             <p className="mt-3 text-sm text-slate-400 leading-relaxed max-w-sm">
-              Connecting university students with verified boarding houses, dormitories, and
-              student apartments within walking distance of campus.
+              Connecting Batangas State University – Alangilan students with verified boarding
+              houses, dormitories, bedspaces, and student pads around Brgy. Alangilan and nearby
+              barangays.
             </p>
           </div>
 
@@ -64,19 +65,21 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
 
           <div className="md:col-span-4">
-            <h3 className="text-sm font-semibold text-white mb-3">Student Housing Desk</h3>
+            <h3 className="text-sm font-semibold text-white mb-3">Batangas Housing Desk</h3>
             <p className="text-sm text-slate-400 leading-relaxed">
-              200 University Avenue, Student Services Wing
+              Golden Country Homes, Brgy. Alangilan
               <br />
-              Monday – Saturday, 8:00 AM – 6:00 PM
+              Batangas City, 4200 Batangas, Philippines
               <br />
-              support@campusstay.edu
+              Monday – Saturday, 8:00 AM – 6:00 PM PHT
+              <br />
+              support@campusstay.ph · (043) 980-0385
             </p>
           </div>
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} CampusStay Housing Locator. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} CampusStay Philippines · BatSU Alangilan Housing Locator.</p>
           <p>Every public listing is reviewed prior to publication.</p>
         </div>
       </div>

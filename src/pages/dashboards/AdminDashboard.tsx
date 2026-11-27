@@ -14,6 +14,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { DashboardShell, type DashboardTab } from '../../components/DashboardShell';
 import { apiRequest } from '../../lib/api';
+import { formatPHP } from '../../lib/format';
 import type { Property, Report, Review, User } from '../../types';
 
 interface AdminDashboardProps {
@@ -267,7 +268,10 @@ export function AdminDashboard({ onNavigate, onSelectProperty }: AdminDashboardP
                     <div>
                       <p className="font-semibold text-sm text-[#0F294A]">{p.title}</p>
                       <p className="text-xs text-slate-500">
-                        Submitted by {p.landlord_name} · ${p.monthly_price}/mo
+                        Submitted by {p.landlord_name} ·{' '}
+                        <span className="font-mono tabular-nums">
+                          {formatPHP(p.monthly_price)}/mo
+                        </span>
                       </p>
                     </div>
                     <button
@@ -337,7 +341,7 @@ export function AdminDashboard({ onNavigate, onSelectProperty }: AdminDashboardP
                         {prop.title}
                       </h3>
                       <span className="font-mono text-sm font-semibold text-[#0F294A] tabular-nums">
-                        ${prop.monthly_price}/mo
+                        {formatPHP(prop.monthly_price)}/mo
                       </span>
                     </div>
                     <p className="text-xs text-slate-500 mt-1">

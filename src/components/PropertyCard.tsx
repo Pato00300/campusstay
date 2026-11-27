@@ -1,5 +1,6 @@
 import { BedDouble, Bookmark, Building2, CheckSquare, MapPin, Square, Star, Users } from 'lucide-react';
 import { useState } from 'react';
+import { formatPHP } from '../lib/format';
 import type { Property } from '../types';
 
 interface PropertyCardProps {
@@ -142,7 +143,7 @@ export function PropertyCard({
         <div className="mt-auto pt-4 mt-4 border-t border-slate-100 flex items-end justify-between gap-3">
           <div>
             <p className="font-mono text-xl font-bold text-[#0F294A] tabular-nums">
-              ${property.monthly_price.toLocaleString()}
+              {formatPHP(property.monthly_price)}
               <span className="text-xs font-sans font-normal text-slate-500"> / mo</span>
             </p>
           </div>

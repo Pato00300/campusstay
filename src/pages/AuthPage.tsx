@@ -1,6 +1,7 @@
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { BATSU_CAMPUS_NAME } from '../lib/format';
 
 interface AuthPageProps {
   onNavigate: (path: string) => void;
@@ -21,7 +22,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [phone, setPhone] = useState('');
-  const [university, setUniversity] = useState('Metro State University');
+  const [university, setUniversity] = useState(BATSU_CAMPUS_NAME);
   const [studentIdNumber, setStudentIdNumber] = useState('');
   const [businessName, setBusinessName] = useState('');
 
@@ -142,7 +143,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                     required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="name@campusstay.edu"
+                    placeholder="name@g.batstate-u.edu.ph"
                     className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0284C7]"
                   />
                 </div>
@@ -188,21 +189,21 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
-                    onClick={() => fillDemoAccount('claire.santos@campusstay.edu')}
+                    onClick={() => fillDemoAccount('bianca.hernandez@g.batstate-u.edu.ph')}
                     className="py-2 px-2 text-xs font-medium text-[#0F294A] bg-slate-100 hover:bg-sky-50 border border-slate-200 rounded-lg"
                   >
                     Student
                   </button>
                   <button
                     type="button"
-                    onClick={() => fillDemoAccount('elena.vance@campusstay.edu')}
+                    onClick={() => fillDemoAccount('marites.dimaculangan@campusstay.ph')}
                     className="py-2 px-2 text-xs font-medium text-[#0F294A] bg-slate-100 hover:bg-sky-50 border border-slate-200 rounded-lg"
                   >
                     Landlord
                   </button>
                   <button
                     type="button"
-                    onClick={() => fillDemoAccount('admin@campusstay.edu')}
+                    onClick={() => fillDemoAccount('admin@campusstay.ph')}
                     className="py-2 px-2 text-xs font-medium text-[#0F294A] bg-slate-100 hover:bg-sky-50 border border-slate-200 rounded-lg"
                   >
                     Admin
@@ -267,13 +268,13 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Phone Number
+                    Mobile Number
                   </label>
                   <input
                     type="text"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+1 (555) 000-0000"
+                    placeholder="+63 917 000 0000"
                     className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
                   />
                 </div>
@@ -288,7 +289,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                   required
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
-                  placeholder="you@university.edu"
+                  placeholder="you@g.batstate-u.edu.ph"
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
                 />
               </div>
@@ -297,7 +298,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      University
+                      University / Campus
                     </label>
                     <input
                       type="text"
@@ -308,13 +309,13 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Student ID (Optional)
+                      SR-Code (Optional)
                     </label>
                     <input
                       type="text"
                       value={studentIdNumber}
                       onChange={(e) => setStudentIdNumber(e.target.value)}
-                      placeholder="e.g. MSU-2026-0142"
+                      placeholder="e.g. 23-04821"
                       className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
                     />
                   </div>
@@ -329,7 +330,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                     required
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
-                    placeholder="e.g. Northgate Student Residences"
+                    placeholder="e.g. Golden Country Student Residences"
                     className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
                   />
                 </div>

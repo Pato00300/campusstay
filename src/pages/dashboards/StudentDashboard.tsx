@@ -532,11 +532,14 @@ export function StudentDashboard({ onNavigate, onSelectProperty }: StudentDashbo
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Phone</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Mobile Number
+              </label>
               <input
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                placeholder="+63 917 000 0000"
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
@@ -550,13 +553,12 @@ export function StudentDashboard({ onNavigate, onSelectProperty }: StudentDashbo
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Student ID Number
-              </label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">SR-Code</label>
               <input
                 type="text"
                 value={studentIdNumber}
                 onChange={(e) => setStudentIdNumber(e.target.value)}
+                placeholder="23-04821"
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>

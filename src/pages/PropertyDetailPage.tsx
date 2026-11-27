@@ -20,6 +20,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { PropertyMap } from '../components/PropertyMap';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
+import { formatPHP } from '../lib/format';
 import type { Property, Review } from '../types';
 
 interface PropertyDetailPageProps {
@@ -473,7 +474,7 @@ export function PropertyDetailPage({ propertyId, onNavigate }: PropertyDetailPag
               <div>
                 <p className="text-xs text-slate-500">Security Deposit</p>
                 <p className="mt-1 font-mono text-base font-semibold text-[#0F294A] tabular-nums">
-                  ${property.security_deposit.toLocaleString()}
+                  {formatPHP(property.security_deposit)}
                 </p>
               </div>
               <div>
@@ -631,7 +632,7 @@ export function PropertyDetailPage({ propertyId, onNavigate }: PropertyDetailPag
                 <div className="flex items-baseline justify-between pb-4 border-b border-slate-100">
                   <div>
                     <span className="font-mono text-3xl font-bold text-[#0F294A] tabular-nums">
-                      ${property.monthly_price.toLocaleString()}
+                      {formatPHP(property.monthly_price)}
                     </span>
                     <span className="text-sm text-slate-500"> / month</span>
                   </div>
@@ -654,7 +655,13 @@ export function PropertyDetailPage({ propertyId, onNavigate }: PropertyDetailPag
                   <div className="flex justify-between">
                     <span>Security Deposit</span>
                     <span className="font-medium text-slate-900 tabular-nums">
-                      ${property.security_deposit.toLocaleString()}
+                      {formatPHP(property.security_deposit)}
+                    </span>
+                  </div>
+                  <div className="pt-2 border-t border-slate-100">
+                    <span className="block text-xs text-slate-500">Payment &amp; Lease Terms</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-[#0F294A]">
+                      {property.lease_terms || '1 month advance, 1 month deposit'}
                     </span>
                   </div>
                 </div>

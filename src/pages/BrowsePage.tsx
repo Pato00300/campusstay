@@ -15,6 +15,7 @@ import { BrowseMap } from '../components/BrowseMap';
 import { PropertyCard } from '../components/PropertyCard';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
+import { formatPHP, PH_BUDGET_OPTIONS } from '../lib/format';
 import type { Amenity, Property } from '../types';
 
 interface BrowsePageProps {
@@ -105,7 +106,7 @@ export function BrowsePage({
       const parts: string[] = [];
       if (trimmedQ) parts.push(trimmedQ);
       if (entryParams.propertyType) parts.push(entryParams.propertyType);
-      if (entryParams.maxPrice) parts.push(`≤ $${entryParams.maxPrice}`);
+      if (entryParams.maxPrice) parts.push(`≤ ${formatPHP(Number(entryParams.maxPrice))}`);
       if (entryParams.gender) parts.push(entryParams.gender);
       if (entryParams.capacity) parts.push(`${entryParams.capacity}+ cap`);
 
@@ -264,10 +265,11 @@ export function BrowsePage({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <h1 className="font-display text-3xl font-bold text-[#0F294A]">
-                Browse Student Accommodations
+                Browse BatSU Alangilan Accommodations
               </h1>
               <p className="mt-1 text-sm text-slate-600">
-                Showing administrator-verified boarding houses, dormitories, and apartments.
+                Showing administrator-verified boarding houses, dormitories, bedspaces, and student
+                pads near Batangas State University – Alangilan.
               </p>
             </div>
 
@@ -316,7 +318,7 @@ export function BrowsePage({
                   setQ(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search by residence name, street, district, or university..."
+                placeholder="Search by residence name, barangay, Golden Country Homes, Balagtas..."
                 className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-sky-100"
               />
             </div>
@@ -432,10 +434,11 @@ export function BrowsePage({
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
               >
                 <option value="">No Limit</option>
-                <option value="300">Up to $300 / mo</option>
-                <option value="400">Up to $400 / mo</option>
-                <option value="500">Up to $500 / mo</option>
-                <option value="650">Up to $650 / mo</option>
+                {PH_BUDGET_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -713,7 +716,7 @@ export function BrowsePage({
                     <td className="py-3 pr-4 font-semibold text-slate-600">Monthly Rent</td>
                     {compareList.map((prop) => (
                       <td key={prop.id} className="py-3 px-4 font-mono font-bold text-[#0F294A] tabular-nums">
-                        ${prop.monthly_price.toLocaleString()} / mo
+                        {formatPHP(prop.monthly_price)} / mo
                       </td>
                     ))}
                   </tr>
@@ -721,7 +724,15 @@ export function BrowsePage({
                     <td className="py-3 pr-4 font-semibold text-slate-600">Security Deposit</td>
                     {compareList.map((prop) => (
                       <td key={prop.id} className="py-3 px-4 font-mono tabular-nums text-slate-700">
-                        ${prop.security_deposit.toLocaleString()}
+                        {formatPHP(prop.security_deposit)}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-slate-600">Lease Terms</td>
+                    {compareList.map((prop) => (
+                      <td key={prop.id} className="py-3 px-4 text-xs text-slate-700">
+                        {prop.lease_terms || '1 month advance, 1 month deposit'}
                       </td>
                     ))}
                   </tr>

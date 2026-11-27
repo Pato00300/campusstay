@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { PropertyCard } from '../components/PropertyCard';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
+import { PH_BUDGET_OPTIONS } from '../lib/format';
 import type { Property } from '../types';
 
 interface HomePageProps {
@@ -116,14 +117,14 @@ export function HomePage({ onNavigate, onSelectProperty }: HomePageProps) {
           <div className="absolute inset-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center pb-14">
             <p className="text-sm font-semibold text-sky-300 mb-3 inline-flex items-center gap-2">
               <ShieldCheck className="w-4 h-4" />
-              <span>Verified Student Housing Marketplace</span>
+              <span>Batangas State University – Alangilan Campus Housing</span>
             </p>
             <h1 className="font-display text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-white tracking-tight leading-[1.08] max-w-2xl text-balance">
-              Find safe, verified student housing near your campus.
+              Find safe, verified student stays near BatSU Alangilan.
             </h1>
             <p className="mt-4 text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl">
-              Compare administrator-approved boarding houses, dormitories, and apartments. Check
-              open rooms, inspect street maps, and book ocular visits directly with landlords.
+              Compare administrator-approved boarding houses, dormitories, bedspaces, and student
+              pads in Golden Country Homes, Brgy. Alangilan, Balagtas, and Kumintang.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
@@ -172,7 +173,7 @@ export function HomePage({ onNavigate, onSelectProperty }: HomePageProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
               <div className="lg:col-span-4">
                 <label htmlFor="home-search" className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Property Name, Street, or University
+                  Residence Name, Barangay, or Subdivision
                 </label>
                 <div className="relative">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -181,7 +182,7 @@ export function HomePage({ onNavigate, onSelectProperty }: HomePageProps) {
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="e.g. Northgate, Maple Avenue, Studio"
+                    placeholder="e.g. Golden Country, Alangilan, Balagtas, Solo"
                     className="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-sky-100"
                   />
                 </div>
@@ -198,10 +199,11 @@ export function HomePage({ onNavigate, onSelectProperty }: HomePageProps) {
                   className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-[#0284C7]"
                 >
                   <option value="">Any Budget</option>
-                  <option value="300">Up to $300 / mo</option>
-                  <option value="400">Up to $400 / mo</option>
-                  <option value="500">Up to $500 / mo</option>
-                  <option value="650">Up to $650 / mo</option>
+                  {PH_BUDGET_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 

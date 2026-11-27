@@ -53,18 +53,18 @@ export function ContactPage() {
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-[#0284C7] mt-0.5 shrink-0" />
                 <div>
-                  <h2 className="font-display font-bold text-[#0F294A]">Housing Desk Office</h2>
+                  <h2 className="font-display font-bold text-[#0F294A]">Batangas Housing Desk</h2>
                   <p className="text-sm text-slate-600 mt-1">
-                    200 University Avenue, Student Services Wing, Room 104
+                    Golden Country Homes, Brgy. Alangilan, Batangas City, 4200 Batangas, Philippines
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-[#0284C7] mt-0.5 shrink-0" />
                 <div>
-                  <h2 className="font-display font-bold text-[#0F294A]">Telephone</h2>
+                  <h2 className="font-display font-bold text-[#0F294A]">Telephone &amp; Mobile</h2>
                   <p className="text-sm text-slate-600 mt-1 font-mono tabular-nums">
-                    +1 (555) 210-4400
+                    (043) 980-0385 · +63 917 512 4400
                   </p>
                 </div>
               </div>
@@ -72,11 +72,11 @@ export function ContactPage() {
                 <Mail className="w-5 h-5 text-[#0284C7] mt-0.5 shrink-0" />
                 <div>
                   <h2 className="font-display font-bold text-[#0F294A]">Email Support</h2>
-                  <p className="text-sm text-slate-600 mt-1">support@campusstay.edu</p>
+                  <p className="text-sm text-slate-600 mt-1">support@campusstay.ph</p>
                 </div>
               </div>
               <div className="pt-4 border-t border-slate-100 text-xs text-slate-500">
-                Office Hours: Monday – Saturday, 8:00 AM – 6:00 PM
+                Office Hours: Monday – Saturday, 8:00 AM – 6:00 PM PHT
               </div>
             </div>
           </div>
@@ -125,7 +125,7 @@ export function ContactPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@university.edu"
+                    placeholder="name@g.batstate-u.edu.ph"
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0284C7]"
                   />
                 </div>

@@ -51,6 +51,7 @@ interface PropertyRow {
   distance_meters: number;
   monthly_price: number;
   security_deposit: number;
+  lease_terms: string;
   room_capacity: number;
   total_rooms: number;
   available_rooms: number;
@@ -369,6 +370,8 @@ router.post('/', requireRole('landlord'), upload.array('images', 8), (req: Authe
   const distanceMeters = Math.max(50, Math.min(20000, Number(req.body?.distance_meters) || 350));
   const monthlyPrice = Number(req.body?.monthly_price);
   const securityDeposit = Math.max(0, Number(req.body?.security_deposit) || 0);
+  const leaseTerms =
+    sanitizeText(req.body?.lease_terms, 180) || '1 month advance, 1 month deposit';
   const roomCapacity = Math.max(1, Math.min(12, Number(req.body?.room_capacity) || 1));
   const totalRooms = Math.max(1, Math.min(200, Number(req.body?.total_rooms) || 1));
   const availableRooms = Math.max(0, Math.min(totalRooms, Number(req.body?.available_rooms) ?? totalRooms));
@@ -376,8 +379,8 @@ router.post('/', requireRole('landlord'), upload.array('images', 8), (req: Authe
     ? req.body.gender_preference
     : 'Any';
   const curfewPolicy = sanitizeText(req.body?.curfew_policy, 140) || 'No curfew';
-  const latitude = Number(req.body?.latitude) || 14.6525;
-  const longitude = Number(req.body?.longitude) || 121.0685;
+  const latitude = Number(req.body?.latitude) || 13.7841;
+  const longitude = Number(req.body?.longitude) || 121.0744;
 
   if (title.length < 4 || description.length < 20 || !address || !district || !universityNearby) {
     res.status(400).json({ error: 'Please complete all required property details.' });
@@ -417,9 +420,9 @@ router.post('/', requireRole('landlord'), upload.array('images', 8), (req: Authe
     .prepare(
       `INSERT INTO properties (
         landlord_id, title, property_type, description, address, district, university_nearby,
-        distance_meters, monthly_price, security_deposit, room_capacity, total_rooms, available_rooms,
+        distance_meters, monthly_price, security_deposit, lease_terms, room_capacity, total_rooms, available_rooms,
         gender_preference, curfew_policy, latitude, longitude, approval_status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`
     )
     .run(
       landlordId,
@@ -432,6 +435,7 @@ router.post('/', requireRole('landlord'), upload.array('images', 8), (req: Authe
       distanceMeters,
       monthlyPrice,
       securityDeposit,
+      leaseTerms,
       roomCapacity,
       totalRooms,
       availableRooms,
@@ -490,6 +494,7 @@ router.put('/:id', requireRole('landlord'), upload.array('images', 8), (req: Aut
   const distanceMeters = Math.max(50, Number(req.body?.distance_meters) || existing.distance_meters);
   const monthlyPrice = Number(req.body?.monthly_price) || existing.monthly_price;
   const securityDeposit = Math.max(0, Number(req.body?.security_deposit) ?? existing.security_deposit);
+  const leaseTerms = sanitizeText(req.body?.lease_terms, 180) || existing.lease_terms;
   const roomCapacity = Math.max(1, Number(req.body?.room_capacity) || existing.room_capacity);
   const totalRooms = Math.max(1, Number(req.body?.total_rooms) || existing.total_rooms);
   const availableRooms = Math.max(
@@ -510,7 +515,7 @@ router.put('/:id', requireRole('landlord'), upload.array('images', 8), (req: Aut
   db.prepare(
     `UPDATE properties
      SET title = ?, property_type = ?, description = ?, address = ?, district = ?, university_nearby = ?,
-         distance_meters = ?, monthly_price = ?, security_deposit = ?, room_capacity = ?, total_rooms = ?,
+         distance_meters = ?, monthly_price = ?, security_deposit = ?, lease_terms = ?, room_capacity = ?, total_rooms = ?,
          available_rooms = ?, gender_preference = ?, curfew_policy = ?, latitude = ?, longitude = ?,
          approval_status = ?, rejection_reason = ?, updated_at = datetime('now')
      WHERE id = ?`
@@ -524,6 +529,7 @@ router.put('/:id', requireRole('landlord'), upload.array('images', 8), (req: Aut
     distanceMeters,
     monthlyPrice,
     securityDeposit,
+    leaseTerms,
     roomCapacity,
     totalRooms,
     availableRooms,

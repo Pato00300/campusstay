@@ -16,6 +16,7 @@ if (!fs.existsSync(uploadsDir)) {
 const dbPath = path.join(dataDir, 'campusstay.db');
 export const db = new Database(dbPath);
 
+db.pragma('busy_timeout = 5000');
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
@@ -55,6 +56,7 @@ export function initializeDatabase(): void {
       distance_meters INTEGER NOT NULL DEFAULT 300,
       monthly_price REAL NOT NULL,
       security_deposit REAL NOT NULL DEFAULT 0,
+      lease_terms TEXT NOT NULL DEFAULT '1 month advance, 1 month deposit',
       room_capacity INTEGER NOT NULL DEFAULT 1,
       total_rooms INTEGER NOT NULL DEFAULT 1,
       available_rooms INTEGER NOT NULL DEFAULT 1,
@@ -181,7 +183,38 @@ export function initializeDatabase(): void {
     );
   `);
 
+  ensureSchemaMigrations();
   seedInitialData();
+}
+
+function ensureSchemaMigrations(): void {
+  const columns = db.prepare('PRAGMA table_info(properties)').all() as Array<{ name: string }>;
+  const hasLeaseTerms = columns.some((c) => c.name === 'lease_terms');
+  if (!hasLeaseTerms) {
+    db.exec(
+      "ALTER TABLE properties ADD COLUMN lease_terms TEXT NOT NULL DEFAULT '1 month advance, 1 month deposit'"
+    );
+  }
+
+  // Migrate legacy US seed dataset to Batangas State University - Alangilan Campus dataset once
+  const legacyAdmin = db
+    .prepare("SELECT id FROM users WHERE email = 'admin@campusstay.edu'")
+    .get();
+  if (legacyAdmin) {
+    db.exec(`
+      DELETE FROM reports;
+      DELETE FROM reviews;
+      DELETE FROM messages;
+      DELETE FROM appointments;
+      DELETE FROM saved_properties;
+      DELETE FROM property_amenities;
+      DELETE FROM property_images;
+      DELETE FROM properties;
+      DELETE FROM amenities;
+      DELETE FROM sessions;
+      DELETE FROM users;
+    `);
+  }
 }
 
 function seedInitialData(): void {
@@ -196,73 +229,72 @@ function seedInitialData(): void {
   `);
 
   const adminId = insertUser.run(
-    'Dr. Victor Alvarez',
-    'admin@campusstay.edu',
+    'Dr. Ramon Villanueva',
+    'admin@campusstay.ph',
     passwordHash,
     'admin',
-    '+1 (555) 210-4400',
-    'Metro State University',
+    '+63 917 512 4400',
+    'Batangas State University – Alangilan Campus',
     '',
-    'CampusStay Housing Authority'
+    'CampusStay Batangas Housing Authority'
   ).lastInsertRowid as number;
 
   const landlord1Id = insertUser.run(
-    'Elena Vance',
-    'elena.vance@campusstay.edu',
+    'Marites Dimaculangan',
+    'marites.dimaculangan@campusstay.ph',
     passwordHash,
     'landlord',
-    '+1 (555) 340-8812',
+    '+63 917 834 2219',
     '',
     '',
-    'Northgate Student Residences'
+    'Golden Country Student Residences'
   ).lastInsertRowid as number;
 
   const landlord2Id = insertUser.run(
-    'Marcus Chen',
-    'marcus.chen@campusstay.edu',
+    'Rodelio Mendoza',
+    'rodelio.mendoza@campusstay.ph',
     passwordHash,
     'landlord',
-    '+1 (555) 791-2204',
+    '+63 928 491 7760',
     '',
     '',
-    'Oakridge Campus Living'
+    'Alangilan Scholars Dorms & Pads'
   ).lastInsertRowid as number;
 
   const student1Id = insertUser.run(
-    'Claire Santos',
-    'claire.santos@campusstay.edu',
+    'Bianca Hernandez',
+    'bianca.hernandez@g.batstate-u.edu.ph',
     passwordHash,
     'student',
-    '+1 (555) 612-3901',
-    'Metro State University',
-    'MSU-2024-0842',
+    '+63 919 642 3810',
+    'Batangas State University – Alangilan Campus',
+    '23-04821',
     ''
   ).lastInsertRowid as number;
 
   const student2Id = insertUser.run(
-    'Daniel Reyes',
-    'daniel.reyes@campusstay.edu',
+    'Paolo Castillo',
+    'paolo.castillo@g.batstate-u.edu.ph',
     passwordHash,
     'student',
-    '+1 (555) 844-1193',
-    'Metro State University',
-    'MSU-2023-1920',
+    '+63 927 315 8942',
+    'Batangas State University – Alangilan Campus',
+    '22-07194',
     ''
   ).lastInsertRowid as number;
 
-  // Silence unused warning for adminId while keeping seed traceable
   void adminId;
 
   const amenitySeed = [
-    ['High-Speed Wi-Fi', 'Connectivity'],
-    ['Study Lounge', 'Academic'],
-    ['24/7 Security & CCTV', 'Safety'],
+    ['High-Speed Fiber Wi-Fi', 'Connectivity'],
+    ['Quiet Study Lounge', 'Academic'],
+    ['24/7 CCTV & Gate Security', 'Safety'],
     ['Air Conditioning', 'Comfort'],
-    ['Shared Kitchen', 'Dining'],
-    ['Laundry Facility', 'Utilities'],
-    ['Water & Electricity Included', 'Utilities'],
-    ['Private Bathroom', 'Room'],
-    ['Bicycle Parking', 'Transit'],
+    ['Shared Kitchen / Cooking Allowed', 'Dining'],
+    ['Laundry & Drying Area', 'Utilities'],
+    ['Water Included (Sub-metered Electric)', 'Utilities'],
+    ['Private CR / Bathroom', 'Room'],
+    ['Tricycle / Jeepney Access', 'Transit'],
     ['Backup Power Generator', 'Safety'],
   ];
 
@@ -276,13 +308,17 @@ function seedInitialData(): void {
   const insertProperty = db.prepare(`
     INSERT INTO properties (
       landlord_id, title, property_type, description, address, district, university_nearby,
-      distance_meters, monthly_price, security_deposit, room_capacity, total_rooms, available_rooms,
+      distance_meters, monthly_price, security_deposit, lease_terms, room_capacity, total_rooms, available_rooms,
       gender_preference, curfew_policy, latitude, longitude, approval_status, rejection_reason, is_featured
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  const insertImg = db.prepare('INSERT INTO property_images (property_id, image_url, is_primary, sort_order) VALUES (?, ?, ?, ?)');
-  const insertPropAmenity = db.prepare('INSERT INTO property_amenities (property_id, amenity_id) VALUES (?, ?)');
+  const insertImg = db.prepare(
+    'INSERT INTO property_images (property_id, image_url, is_primary, sort_order) VALUES (?, ?, ?, ?)'
+  );
+  const insertPropAmenity = db.prepare(
+    'INSERT INTO property_amenities (property_id, amenity_id) VALUES (?, ?)'
+  );
 
   const imgHero = '/src/assets/images/hero_campus_residence_1794841821059.jpg';
   const imgStudio = '/src/assets/images/prop_dorm_studio_1794841817874.jpg';
@@ -294,203 +330,257 @@ function seedInitialData(): void {
   const propertiesData = [
     {
       landlordId: landlord1Id,
-      title: 'Northgate Scholars Residence',
+      title: 'Golden Country Ladies Boarding House',
       type: 'Boarding House',
       description:
-        'A secure, thoughtfully managed female student residence three minutes on foot from the North Campus Gate. Features keycard entry, quiet study halls, individual oak wardrobes, and high-speed fiber internet across all floors.',
-      address: '214 University Avenue, North Gate',
-      district: 'North Campus District',
-      university: 'Metro State University',
-      distance: 280,
-      price: 380,
-      deposit: 380,
+        'Safe, well-maintained female boarding house inside Golden Country Homes, just a 3-minute walk from the BatSU Alangilan main gate. Equipped with CCTV in all hallways, individual wooden cabinets, study desks, and 200 Mbps fiber Wi-Fi ideal for engineering and IT students.',
+      address: 'Block 4 Lot 12, Golden Country Homes',
+      district: 'Brgy. Alangilan, Batangas City',
+      university: 'Batangas State University – Alangilan Campus',
+      distance: 240,
+      price: 3800,
+      deposit: 3800,
+      leaseTerms: '1 month advance, 1 month deposit · 6-mo min.',
       capacity: 2,
       totalRooms: 10,
       availableRooms: 3,
       gender: 'Female Only',
-      curfew: '11:00 PM gate lock (late pass available)',
-      lat: 14.6549,
-      lng: 121.0685,
+      curfew: '10:00 PM gate lock (late pass allowed)',
+      lat: 13.7852,
+      lng: 121.0736,
       status: 'approved',
       rejection: '',
       featured: 1,
       images: [imgFacade, imgShared, imgStudy],
-      amenities: ['High-Speed Wi-Fi', 'Study Lounge', '24/7 Security & CCTV', 'Air Conditioning', 'Laundry Facility', 'Water & Electricity Included'],
+      amenities: [
+        'High-Speed Fiber Wi-Fi',
+        'Quiet Study Lounge',
+        '24/7 CCTV & Gate Security',
+        'Air Conditioning',
+        'Laundry & Drying Area',
+        'Water Included (Sub-metered Electric)',
+      ],
     },
     {
       landlordId: landlord2Id,
-      title: 'Oakridge Courtyard Studio Dorms',
+      title: 'Red Spartans Courtyard Studio Dorms',
       type: 'Dormitory',
       description:
-        'Private sunlit student studio rooms built specifically for focused academic life. Each studio includes an ergonomic study desk, solid wood bed frame, en-suite bathroom, and direct access to a glass-walled communal reading lounge.',
-      address: '88 Oakridge Lane, East Wing',
-      district: 'Oakridge Academic Quarter',
-      university: 'Metro State University',
-      distance: 220,
-      price: 495,
-      deposit: 495,
+        'Modern solo studio rooms steps away from the BatSU Alangilan Engineering buildings. Each unit features a dedicated study workstation, private CR with hot shower, inverter aircon, and access to our glass-walled communal reading hall.',
+      address: 'Phase 2, Golden Country Homes',
+      district: 'Brgy. Alangilan, Batangas City',
+      university: 'Batangas State University – Alangilan Campus',
+      distance: 190,
+      price: 6500,
+      deposit: 6500,
+      leaseTerms: '1 month advance, 1 month deposit · 6-mo min.',
       capacity: 1,
       totalRooms: 14,
       availableRooms: 4,
       gender: 'Any',
-      curfew: 'No curfew (24/7 RFID access)',
-      lat: 14.6512,
-      lng: 121.0738,
+      curfew: 'No curfew (24/7 RFID gate)',
+      lat: 13.7834,
+      lng: 121.0755,
       status: 'approved',
       rejection: '',
       featured: 1,
       images: [imgStudio, imgHero, imgStudy],
-      amenities: ['High-Speed Wi-Fi', 'Study Lounge', '24/7 Security & CCTV', 'Air Conditioning', 'Private Bathroom', 'Backup Power Generator'],
+      amenities: [
+        'High-Speed Fiber Wi-Fi',
+        'Quiet Study Lounge',
+        '24/7 CCTV & Gate Security',
+        'Air Conditioning',
+        'Private CR / Bathroom',
+        'Backup Power Generator',
+      ],
     },
     {
       landlordId: landlord1Id,
-      title: 'Maple Avenue Student Lofts',
+      title: 'Alangilan Highway Student Pads',
       type: 'Apartment',
       description:
-        'Bright two-person loft apartments tailored for upperclassmen and graduate students. Includes a compact modern kitchenette, induction cooktop, dining nook, sunlit dual workstations, and covered bicycle storage.',
-      address: '45 Maple Avenue, West Block',
-      district: 'Maple Student Village',
-      university: 'Metro State University',
-      distance: 460,
-      price: 620,
-      deposit: 620,
+        'Bright two-student loft pads located along the Alangilan National Highway with direct jeepney and tricycle access to BatSU and SM City Batangas. Includes compact kitchenette for light cooking, dining nook, dual study tables, and private CR.',
+      address: '84 National Highway, Alangilan',
+      district: 'Brgy. Alangilan, Batangas City',
+      university: 'Batangas State University – Alangilan Campus',
+      distance: 420,
+      price: 9200,
+      deposit: 9200,
+      leaseTerms: '1 month advance, 2 months deposit · 1-yr lease',
       capacity: 2,
       totalRooms: 6,
       availableRooms: 2,
       gender: 'Any',
-      curfew: 'No curfew',
-      lat: 14.6495,
-      lng: 121.0621,
+      curfew: 'No curfew (visitors until 9:00 PM)',
+      lat: 13.7866,
+      lng: 121.0718,
       status: 'approved',
       rejection: '',
       featured: 1,
       images: [imgApartment, imgStudio, imgFacade],
-      amenities: ['High-Speed Wi-Fi', 'Air Conditioning', 'Shared Kitchen', 'Private Bathroom', 'Laundry Facility', 'Bicycle Parking'],
+      amenities: [
+        'High-Speed Fiber Wi-Fi',
+        'Air Conditioning',
+        'Shared Kitchen / Cooking Allowed',
+        'Private CR / Bathroom',
+        'Laundry & Drying Area',
+        'Tricycle / Jeepney Access',
+      ],
     },
     {
       landlordId: landlord2Id,
-      title: 'Eastgate Twin-Share Boarding House',
+      title: 'Spartan Ridge Twin-Share Boarding House',
       type: 'Boarding House',
       description:
-        'Affordable twin-sharing boarding rooms along the main campus shuttle route. Equipped with individual reading lamps, lockable storage cabinets, shared pantry per floor, and weekly common-area housekeeping.',
-      address: '132 College Park Boulevard',
-      district: 'Eastgate Corridor',
-      university: 'Metro State University',
-      distance: 390,
-      price: 290,
-      deposit: 290,
+        'Budget-friendly twin-sharing male boarding rooms in a quiet residential lane near Golden Country Homes. Includes individual study lamps, lockable cabinets, common kitchen for rice cooker and light meals, and weekly hallway cleaning.',
+      address: '29 Sampaguita St., Golden Country Perimeter',
+      district: 'Brgy. Alangilan, Batangas City',
+      university: 'Batangas State University – Alangilan Campus',
+      distance: 360,
+      price: 3200,
+      deposit: 3200,
+      leaseTerms: '1 month advance, 1 month deposit',
       capacity: 2,
       totalRooms: 12,
       availableRooms: 5,
       gender: 'Male Only',
-      curfew: '11:30 PM quiet hours',
-      lat: 14.6568,
-      lng: 121.0715,
+      curfew: '11:00 PM quiet hours',
+      lat: 13.7825,
+      lng: 121.0729,
       status: 'approved',
       rejection: '',
       featured: 0,
       images: [imgShared, imgStudy, imgFacade],
-      amenities: ['High-Speed Wi-Fi', '24/7 Security & CCTV', 'Shared Kitchen', 'Laundry Facility', 'Water & Electricity Included'],
+      amenities: [
+        'High-Speed Fiber Wi-Fi',
+        '24/7 CCTV & Gate Security',
+        'Shared Kitchen / Cooking Allowed',
+        'Laundry & Drying Area',
+        'Water Included (Sub-metered Electric)',
+      ],
     },
     {
       landlordId: landlord1Id,
-      title: 'Scholars Hub Courtyard Dormitory',
+      title: 'Balagtas Junction Engineering Dormitory',
       type: 'Dormitory',
       description:
-        'Modern four-story university dormitory featuring floor-to-ceiling study lounges, landscaped courtyard seating, biometric gate access, and dedicated group project rooms for engineering and architecture students.',
-      address: '19 Scholars Row, Central Quad',
-      district: 'Central Campus Perimeter',
-      university: 'Metro State University',
-      distance: 160,
-      price: 345,
-      deposit: 345,
+        'Four-story student dormitory near Balagtas Rotonda and Batangas Grand Terminal, one short tricycle ride from BatSU Alangilan. Features bright group drafting/study tables, biometric entry, standby generator for brownouts, and covered laundry deck.',
+      address: '15 Diversion Road, Near Balagtas Rotonda',
+      district: 'Brgy. Balagtas, Batangas City',
+      university: 'Batangas State University – Alangilan Campus',
+      distance: 680,
+      price: 4200,
+      deposit: 4200,
+      leaseTerms: '1 month advance, 1 month deposit · Semester term',
       capacity: 4,
       totalRooms: 16,
       availableRooms: 6,
       gender: 'Any',
-      curfew: 'No curfew (RFID entry)',
-      lat: 14.6531,
-      lng: 121.0664,
+      curfew: 'No curfew (biometric gate)',
+      lat: 13.7892,
+      lng: 121.0749,
       status: 'approved',
       rejection: '',
       featured: 0,
       images: [imgHero, imgStudy, imgShared],
-      amenities: ['High-Speed Wi-Fi', 'Study Lounge', '24/7 Security & CCTV', 'Air Conditioning', 'Bicycle Parking', 'Backup Power Generator'],
+      amenities: [
+        'High-Speed Fiber Wi-Fi',
+        'Quiet Study Lounge',
+        '24/7 CCTV & Gate Security',
+        'Air Conditioning',
+        'Tricycle / Jeepney Access',
+        'Backup Power Generator',
+      ],
     },
     {
       landlordId: landlord2Id,
-      title: 'Cedar Lane Quiet Suites',
+      title: 'Kumintang Quiet Solo Suites',
       type: 'Apartment',
       description:
-        'Peaceful single-occupancy suites ideal for medical, law, and thesis-year students seeking zero distractions. Sound-insulated windows, blackout shades, private shower, and dedicated fiber line.',
-      address: '71 Cedar Lane, South Gate',
-      district: 'South Medical District',
-      university: 'Metro State University',
-      distance: 550,
-      price: 540,
-      deposit: 540,
+        'Peaceful single-occupancy suites inside Pastor Village ideal for thesis-year, architecture, and board-exam review students. Includes acoustic windows, private bathroom, dedicated fiber line, and quick jeepney access along National Highway.',
+      address: '112 Pastor Village, Kumintang Ibaba',
+      district: 'Brgy. Kumintang Ibaba, Batangas City',
+      university: 'Batangas State University – Alangilan Campus',
+      distance: 850,
+      price: 7800,
+      deposit: 7800,
+      leaseTerms: '1 month advance, 1 month deposit · 1-yr lease',
       capacity: 1,
       totalRooms: 5,
       availableRooms: 1,
       gender: 'Female Only',
       curfew: 'No curfew',
-      lat: 14.6474,
-      lng: 121.0692,
+      lat: 13.7782,
+      lng: 121.0764,
       status: 'approved',
       rejection: '',
       featured: 0,
       images: [imgStudio, imgApartment],
-      amenities: ['High-Speed Wi-Fi', '24/7 Security & CCTV', 'Air Conditioning', 'Private Bathroom', 'Backup Power Generator'],
+      amenities: [
+        'High-Speed Fiber Wi-Fi',
+        '24/7 CCTV & Gate Security',
+        'Air Conditioning',
+        'Private CR / Bathroom',
+        'Backup Power Generator',
+      ],
     },
     {
       landlordId: landlord1Id,
-      title: 'Westfield Annex Boarding House',
+      title: 'Gulod Labac Annex Boarding House',
       type: 'Boarding House',
       description:
-        'Newly renovated twin-room boarding house near the West Athletic Field. Includes sturdy wooden bunk beds, study desks, ventilated laundry area, and on-site caretaker.',
-      address: '304 Westfield Road',
-      district: 'West Campus District',
-      university: 'Metro State University',
-      distance: 510,
-      price: 310,
-      deposit: 310,
+        'Newly renovated twin-room boarding house along P. Herrera Extension with easy tricycle access to BatSU Alangilan. Features sturdy double-deck beds, individual study desks, ventilated sampayan/drying deck, and live-in caretaker.',
+      address: '42 P. Herrera Extension',
+      district: 'Brgy. Gulod Labac, Batangas City',
+      university: 'Batangas State University – Alangilan Campus',
+      distance: 740,
+      price: 3400,
+      deposit: 3400,
+      leaseTerms: '1 month advance, 1 month deposit',
       capacity: 2,
       totalRooms: 8,
       availableRooms: 8,
       gender: 'Any',
-      curfew: '11:00 PM',
-      lat: 14.6524,
-      lng: 121.0598,
+      curfew: '10:30 PM gate lock',
+      lat: 13.7810,
+      lng: 121.0795,
       status: 'pending',
       rejection: '',
       featured: 0,
       images: [imgShared, imgFacade],
-      amenities: ['High-Speed Wi-Fi', '24/7 Security & CCTV', 'Laundry Facility', 'Shared Kitchen'],
+      amenities: [
+        'High-Speed Fiber Wi-Fi',
+        '24/7 CCTV & Gate Security',
+        'Laundry & Drying Area',
+        'Shared Kitchen / Cooking Allowed',
+      ],
     },
     {
       landlordId: landlord2Id,
-      title: 'Pinehurst Budget Bedspace',
+      title: 'Grand Terminal Budget Bedspace',
       type: 'Bedspace',
       description:
-        'Economical six-bed shared dormitory room within walking distance of the south shuttle terminal.',
-      address: '12 Pinehurst Alley',
-      district: 'South Perimeter',
-      university: 'Metro State University',
-      distance: 920,
-      price: 185,
-      deposit: 185,
+        'Economical six-bed shared room near Batangas City Grand Terminal for students commuting home on weekends.',
+      address: '8 Diversion Road Alley',
+      district: 'Brgy. Alangilan, Batangas City',
+      university: 'Batangas State University – Alangilan Campus',
+      distance: 950,
+      price: 2200,
+      deposit: 2200,
+      leaseTerms: '1 month advance, 1 month deposit',
       capacity: 6,
       totalRooms: 3,
       availableRooms: 3,
       gender: 'Male Only',
-      curfew: '10:30 PM',
-      lat: 14.6458,
-      lng: 121.0745,
+      curfew: '10:00 PM curfew',
+      lat: 13.7888,
+      lng: 121.0695,
       status: 'rejected',
-      rejection: 'Missing fire exit clearance details and interior room photos show fewer study desks than listed room capacity.',
+      rejection:
+        'Missing fire exit clearance details and interior photos show fewer study desks than the listed 6-person capacity.',
       featured: 0,
       images: [imgFacade],
-      amenities: ['High-Speed Wi-Fi', 'Water & Electricity Included'],
+      amenities: ['High-Speed Fiber Wi-Fi', 'Water Included (Sub-metered Electric)'],
     },
   ];
 
@@ -507,6 +597,7 @@ function seedInitialData(): void {
       prop.distance,
       prop.price,
       prop.deposit,
+      prop.leaseTerms,
       prop.capacity,
       prop.totalRooms,
       prop.availableRooms,
@@ -533,9 +624,18 @@ function seedInitialData(): void {
   }
 
   // Seed saved properties
-  db.prepare('INSERT INTO saved_properties (student_id, property_id) VALUES (?, ?)').run(student1Id, insertedPropIds[0]);
-  db.prepare('INSERT INTO saved_properties (student_id, property_id) VALUES (?, ?)').run(student1Id, insertedPropIds[1]);
-  db.prepare('INSERT INTO saved_properties (student_id, property_id) VALUES (?, ?)').run(student2Id, insertedPropIds[3]);
+  db.prepare('INSERT INTO saved_properties (student_id, property_id) VALUES (?, ?)').run(
+    student1Id,
+    insertedPropIds[0]
+  );
+  db.prepare('INSERT INTO saved_properties (student_id, property_id) VALUES (?, ?)').run(
+    student1Id,
+    insertedPropIds[1]
+  );
+  db.prepare('INSERT INTO saved_properties (student_id, property_id) VALUES (?, ?)').run(
+    student2Id,
+    insertedPropIds[3]
+  );
 
   // Seed appointments
   const insertAppointment = db.prepare(`
@@ -549,27 +649,27 @@ function seedInitialData(): void {
     landlord1Id,
     '2026-10-12',
     '10:00 AM',
-    'Would like to inspect a twin-share room on the 2nd floor.',
+    'Would like to inspect a twin-share room on the 2nd floor with my mother.',
     'completed',
-    'Welcome! Looking forward to showing you Room 204.'
+    'Welcome! Looking forward to showing you Room 204 near the Golden Country gate.'
   );
   insertAppointment.run(
     insertedPropIds[1],
     student1Id,
     landlord2Id,
-    '2026-11-22',
+    '2026-12-02',
     '02:30 PM',
-    'Interested in a single studio unit for next semester.',
+    'Interested in a solo studio unit for the second semester at BatSU Alangilan.',
     'accepted',
-    'Confirmed for 2:30 PM at the Courtyard reception desk.'
+    'Confirmed for 2:30 PM at the Phase 2 reception desk.'
   );
   insertAppointment.run(
     insertedPropIds[3],
     student2Id,
     landlord2Id,
-    '2026-11-24',
+    '2026-12-04',
     '11:00 AM',
-    'Checking availability for two engineering classmates.',
+    'Checking availability for two Mechanical Engineering classmates.',
     'pending',
     ''
   );
@@ -586,8 +686,8 @@ function seedInitialData(): void {
     landlord1Id,
     student1Id,
     landlord1Id,
-    'Question about utility billing and Wi-Fi speed',
-    'Hello Ms. Vance, are water and fiber internet both included in the $380 monthly rent, or are there separate meter charges for air conditioning?',
+    'Inquiry on water, electric sub-meter, and Wi-Fi',
+    'Good day Ma’am Marites! Are water and fiber Wi-Fi already included in the ₱3,800 monthly rent, and how is electricity billed per room?',
     1
   );
   insertMsg.run(
@@ -596,8 +696,8 @@ function seedInitialData(): void {
     student1Id,
     student1Id,
     landlord1Id,
-    'Re: Question about utility billing and Wi-Fi speed',
-    'Hi Claire! Water and 300 Mbps Wi-Fi are fully included. Rooms have individual sub-meters only for air-conditioning usage so you only pay what you use.',
+    'Re: Inquiry on water, electric sub-meter, and Wi-Fi',
+    'Hi Bianca! Yes, water and 200 Mbps fiber Wi-Fi are included in ₱3,800/month. Each room has its own Meralco electric sub-meter so roommates only split their actual kWh usage.',
     0
   );
   insertMsg.run(
@@ -606,8 +706,8 @@ function seedInitialData(): void {
     landlord2Id,
     student2Id,
     landlord2Id,
-    'Move-in schedule for January term',
-    'Good day! Can we reserve two adjacent beds in Eastgate Twin-Share starting January 5?',
+    'Move-in schedule for 2nd semester',
+    'Good day Sir Rodelio! Can we reserve two adjacent beds in Spartan Ridge Twin-Share starting January 12?',
     0
   );
 
@@ -621,32 +721,32 @@ function seedInitialData(): void {
     insertedPropIds[0],
     student1Id,
     5,
-    'Stayed here during my sophomore year. The study lounge stays genuinely quiet during finals week and the keycard entrance made late library walks feel safe.',
+    'Stayed here during my 2nd year at BatSU Alangilan. Super convenient 3-minute walk to the gate, quiet study area during midterm and finals week, and Ate Marites is very responsive.',
     1
   );
   insertReview.run(
     insertedPropIds[1],
     student2Id,
     5,
-    'Great natural daylight and reliable internet even during rainy evenings. Management responds quickly whenever maintenance is requested.',
+    'Reliable fiber internet for online submissions and clean rooms. The backup generator is a lifesaver whenever there is a scheduled power interruption in Batangas City.',
     1
   );
   insertReview.run(
     insertedPropIds[2],
     student1Id,
     4,
-    'Clean kitchenette and spacious desks. Slightly longer walk to the science building, but very peaceful at night.',
+    'Spacious loft pad with cooking area and very easy jeepney ride along National Highway. Slightly pricier than regular boarding houses, but worth it if sharing with a roommate.',
     0
   );
   insertReview.run(
     insertedPropIds[3],
     student2Id,
     4,
-    'Solid value for the monthly price. Common kitchen is cleaned regularly and the shuttle stop is right outside.',
+    'Great value at ₱3,200/month near Golden Country Homes. Common kitchen is always tidy and neighbors are mostly BatSU engineering students.',
     1
   );
 
-  // Seed one report for admin moderation showcase
+  // Seed one open report for admin moderation showcase
   db.prepare(`
     INSERT INTO reports (property_id, reporter_id, reason, details, status)
     VALUES (?, ?, ?, ?, 'open')
@@ -654,7 +754,7 @@ function seedInitialData(): void {
     insertedPropIds[4],
     student2Id,
     'Outdated room availability count',
-    'Visited the front desk yesterday and they mentioned only 4 beds remain instead of 6.',
+    'Dropped by the Balagtas front desk yesterday and the caretaker said only 4 slots remain instead of 6.',
     'open'
   );
 }

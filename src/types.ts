@@ -39,6 +39,7 @@ export interface Property {
   distance_meters: number;
   monthly_price: number;
   security_deposit: number;
+  lease_terms: string;
   room_capacity: number;
   total_rooms: number;
   available_rooms: number;
