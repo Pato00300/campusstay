@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-navy-950: #091930;
+  --color-navy-900: #0F294A;
+  --color-navy-800: #163A66;
+  --color-navy-700: #1E4D85;
+  --color-sky-accent: #0284C7;
+  --color-sky-soft: #E0F2FE;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Ensure Leaflet map tiles and controls sit neatly below sticky header/modals */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}

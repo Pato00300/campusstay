@@ -1,0 +1,6 @@
+{
+  "name": "CampusStay",
+  "description": "Verified university boarding houses, dormitories, and student apartments near campus.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
