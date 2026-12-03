@@ -74,8 +74,8 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           <div className="md:col-span-6">
             <div className="aspect-[4/3] rounded-xl overflow-hidden border border-slate-200">
               <img
-                src="/src/assets/images/prop_study_common_1794841821213.jpg"
-                alt="Students studying inside a modern university dormitory common room"
+                src="/src/assets/images/ph_study_lounge_1796325854922.jpg"
+                alt="Filipino university students studying inside a bright dormitory common study hall"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />

@@ -215,6 +215,40 @@ function ensureSchemaMigrations(): void {
       DELETE FROM users;
     `);
   }
+
+  // Migrate any legacy non-Philippine property photos to localized Philippine photos
+  const imageMigrations: Array<[string, string]> = [
+    [
+      '/src/assets/images/hero_campus_residence_1794841821059.jpg',
+      '/src/assets/images/ph_hero_dormitory_1796325851701.jpg',
+    ],
+    [
+      '/src/assets/images/prop_dorm_studio_1794841817874.jpg',
+      '/src/assets/images/ph_dorm_studio_1796325852532.jpg',
+    ],
+    [
+      '/src/assets/images/prop_boarding_shared_1794841820330.jpg',
+      '/src/assets/images/ph_boarding_bedspace_1796325852935.jpg',
+    ],
+    [
+      '/src/assets/images/prop_apartment_loft_1794841819488.jpg',
+      '/src/assets/images/ph_apartment_pad_1796325854717.jpg',
+    ],
+    [
+      '/src/assets/images/prop_study_common_1794841821213.jpg',
+      '/src/assets/images/ph_study_lounge_1796325854922.jpg',
+    ],
+    [
+      '/src/assets/images/prop_ladies_residence_1794841856775.jpg',
+      '/src/assets/images/ph_ladies_boarding_1796325863172.jpg',
+    ],
+  ];
+  const updateImageUrl = db.prepare(
+    'UPDATE property_images SET image_url = ? WHERE image_url = ?'
+  );
+  for (const [oldUrl, newUrl] of imageMigrations) {
+    updateImageUrl.run(newUrl, oldUrl);
+  }
 }
 
 function seedInitialData(): void {
@@ -320,12 +354,12 @@ function seedInitialData(): void {
     'INSERT INTO property_amenities (property_id, amenity_id) VALUES (?, ?)'
   );
 
-  const imgHero = '/src/assets/images/hero_campus_residence_1794841821059.jpg';
-  const imgStudio = '/src/assets/images/prop_dorm_studio_1794841817874.jpg';
-  const imgShared = '/src/assets/images/prop_boarding_shared_1794841820330.jpg';
-  const imgApartment = '/src/assets/images/prop_apartment_loft_1794841819488.jpg';
-  const imgStudy = '/src/assets/images/prop_study_common_1794841821213.jpg';
-  const imgFacade = '/src/assets/images/prop_ladies_residence_1794841856775.jpg';
+  const imgHero = '/src/assets/images/ph_hero_dormitory_1796325851701.jpg';
+  const imgStudio = '/src/assets/images/ph_dorm_studio_1796325852532.jpg';
+  const imgShared = '/src/assets/images/ph_boarding_bedspace_1796325852935.jpg';
+  const imgApartment = '/src/assets/images/ph_apartment_pad_1796325854717.jpg';
+  const imgStudy = '/src/assets/images/ph_study_lounge_1796325854922.jpg';
+  const imgFacade = '/src/assets/images/ph_ladies_boarding_1796325863172.jpg';
 
   const propertiesData = [
     {

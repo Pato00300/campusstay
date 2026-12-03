@@ -107,8 +107,8 @@ export function HomePage({ onNavigate, onSelectProperty }: HomePageProps) {
       <section className="relative pb-12 border-b border-slate-200 bg-slate-50/50">
         <div className="relative h-[460px] sm:h-[520px] w-full overflow-hidden bg-[#091930]">
           <img
-            src="/src/assets/images/hero_campus_residence_1794841821059.jpg"
-            alt="Modern university student residence building and courtyard walkway"
+            src="/src/assets/images/ph_hero_dormitory_1796325851701.jpg"
+            alt="Modern Philippine student dormitory and boarding house in Batangas City"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
